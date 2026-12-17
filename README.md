@@ -1,6 +1,6 @@
 # retail-data-platform
 
-[Try the browser demo](https://luxurianttech.github.io/retail-data-platform/)
+[Try the browser demo](https://luxuriant-retail.vercel.app/)
 
 The built-in example shows 3 stock alerts, 1 invalid row, EUR 5,006.10 in sales, and EUR 1,574.80 gross margin. Each row represents one SKU. Download the CSV template or import a non-sensitive sample to inspect matching headers.
 
