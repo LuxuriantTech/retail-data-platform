@@ -6,6 +6,7 @@ import csv
 import hashlib
 import json
 from collections.abc import Iterator, Mapping
+from contextlib import contextmanager
 from dataclasses import dataclass
 from datetime import UTC, date, datetime
 from pathlib import Path
@@ -493,6 +494,23 @@ def _process_file(
     return seen, inserted, quarantined, duplicates
 
 
+@contextmanager
+def _run_connection(dsn: str, run_id: str) -> Iterator[psycopg.Connection]:
+    """Release synchronously so an immediate retry does not race backend shutdown."""
+    with psycopg.connect(dsn, autocommit=True) as connection:
+        # Session lock survives per-file commits and is released on process loss.
+        locked = connection.execute(
+            "select pg_try_advisory_lock(hashtextextended(%s, 0))", (run_id,)
+        ).fetchone()
+        if not locked or not locked[0]:
+            raise ValueError(f"Import déjà actif pour {run_id}")
+        try:
+            yield connection
+        finally:
+            if not connection.closed:
+                connection.execute("select pg_advisory_unlock(hashtextextended(%s, 0))", (run_id,))
+
+
 def ingest_directory(
     dsn: str,
     input_dir: Path,
@@ -517,13 +535,7 @@ def ingest_directory(
     skipped_files = inserted_rows = quarantined_rows = duplicate_rows = 0
     mode = "replay" if replay else "normal"
 
-    with psycopg.connect(dsn, autocommit=True) as connection:
-        # Session lock survives per-file commits and is released on process loss.
-        locked = connection.execute(
-            "select pg_try_advisory_lock(hashtextextended(%s, 0))", (run_id,)
-        ).fetchone()
-        if not locked or not locked[0]:
-            raise ValueError(f"Import déjà actif pour {run_id}")
+    with _run_connection(dsn, run_id) as connection:
         with connection.transaction():
             existing = connection.execute(
                 """

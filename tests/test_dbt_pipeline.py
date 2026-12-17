@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import json
 import subprocess
+import sys
 from pathlib import Path
 
 import psycopg
@@ -103,7 +104,7 @@ def test_dbt_builds_history_quality_anomalies_and_safe_comparisons(warehouse_dsn
     )
     completed = subprocess.run(
         [
-            str(ROOT / ".venv" / "bin" / "dbt"),
+            str(Path(sys.executable).with_name("dbt")),
             "build",
             "--project-dir",
             str(ROOT),
