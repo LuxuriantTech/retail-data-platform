@@ -1,0 +1,43 @@
+version: 2
+
+models:
+  - name: stg_offers
+    description: Offres validées et dédupliquées sur leur clé métier.
+    columns:
+      - name: id
+        data_tests: [not_null]
+      - name: unit
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ["ml", "g"]
+
+  - name: int_offer_versions
+    description: Historique incrémental des prix par offre et instant observé.
+    columns:
+      - name: id
+        data_tests: [not_null]
+      - name: product_key
+        data_tests: [not_null]
+      - name: observed_at
+        data_tests: [not_null]
+
+  - name: dim_products
+    columns:
+      - name: product_key
+        data_tests: [not_null, unique]
+
+  - name: mart_purchase_offers
+    description: Dernière version de chaque offre exportable selon CONTRACT.md.
+    columns:
+      - name: id
+        data_tests: [not_null, unique]
+      - name: price_cents
+        data_tests: [not_null]
+
+  - name: mart_data_quality_incidents
+    columns:
+      - name: quarantine_id
+        data_tests: [not_null, unique]
+      - name: error_code
+        data_tests: [not_null]

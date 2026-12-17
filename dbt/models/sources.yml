@@ -1,0 +1,9 @@
+version: 2
+
+sources:
+  - name: raw
+    schema: raw
+    description: Événements validés et incidents mis en quarantaine par l'ingestion Python.
+    tables:
+      - name: events
+      - name: quarantine_events

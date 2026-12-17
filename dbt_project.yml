@@ -1,0 +1,21 @@
+name: retail_data_platform
+version: 1.0.0
+config-version: 2
+profile: retail_data_platform
+
+model-paths: ["dbt/models"]
+test-paths: ["dbt/tests"]
+clean-targets: ["dbt/target", "dbt/logs"]
+
+models:
+  retail_data_platform:
+    +persist_docs:
+      relation: true
+      columns: true
+    staging:
+      +materialized: view
+    intermediate:
+      +materialized: incremental
+      +on_schema_change: sync_all_columns
+    marts:
+      +materialized: table
