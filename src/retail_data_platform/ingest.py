@@ -18,6 +18,7 @@ from psycopg.types.json import Jsonb
 from retail_data_platform.warehouse import initialize_warehouse
 
 BATCH_SIZE = 5_000
+POSTGRES_INTEGER_MAX = 2_147_483_647
 ALLOWED_RECORD_TYPES = {"offer", "sale", "stock"}
 ALLOWED_FORMATS = {"csv", "jsonl"}
 
@@ -207,6 +208,9 @@ def _positive_int(payload: Mapping[str, Any], field: str, *, allow_zero: bool = 
     if value < minimum:
         operator = "positif ou nul" if allow_zero else "strictement positif"
         raise ValidationFailure("out_of_range", f"{field} doit être {operator}")
+    # All six numeric feed fields are cast to PostgreSQL integer in dbt staging.
+    if value > POSTGRES_INTEGER_MAX:
+        raise ValidationFailure("out_of_range", f"{field} dépasse {POSTGRES_INTEGER_MAX}")
     return value
 
 
