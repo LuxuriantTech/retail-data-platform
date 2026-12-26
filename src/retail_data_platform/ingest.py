@@ -222,7 +222,11 @@ def _iso_timestamp(payload: Mapping[str, Any], field: str) -> str:
         raise ValidationFailure("invalid_timestamp", f"{field} n'est pas ISO-8601") from exc
     if parsed.tzinfo is None:
         raise ValidationFailure("invalid_timestamp", f"{field} doit inclure un fuseau")
-    return parsed.astimezone(UTC).isoformat().replace("+00:00", "Z")
+    try:
+        utc = parsed.astimezone(UTC)
+    except OverflowError as exc:
+        raise ValidationFailure("invalid_timestamp", f"{field} hors limites en UTC") from exc
+    return utc.isoformat().replace("+00:00", "Z")
 
 
 def _iso_date(payload: Mapping[str, Any], field: str) -> str:

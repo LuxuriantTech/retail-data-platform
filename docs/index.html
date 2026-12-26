@@ -16,6 +16,7 @@
     <link rel="icon" href="data:," />
     <link rel="stylesheet" href="./site.css" />
     <script type="module" src="./app.mjs"></script>
+    <script type="module" src="./recovery-view.mjs"></script>
   </head>
   <body class="retail">
     <header>
@@ -70,6 +71,18 @@
       >
       <p id="error" role="alert" hidden></p>
       <div id="status" role="status" class="sr"></div>
+      <details class="box recovery" id="recovery">
+        <summary>Import interrompu après 2 fichiers sur 5 · Vérifier la reprise</summary>
+        <p>Cette expérience utilise un autre lot synthétique. Le navigateur compare les étapes et les totaux du rapport local PostgreSQL et dbt. Il ne lance pas la base et ne certifie pas l’origine du fichier.</p>
+        <div id="recovery-output" role="status" aria-live="polite"></div>
+        <div class="actions">
+          <button type="button" class="primary" id="report-import">Vérifier mon rapport</button>
+          <input type="file" id="report-file" hidden accept=".json,application/json" />
+          <button type="button" id="report-example">Revoir l’exemple</button>
+          <a id="report-download" download="run-report.json">Télécharger l’exemple JSON</a>
+        </div>
+        <p>Pour produire votre rapport, lancez <code>bash demo.sh dist/demo</code> dans le <a href="https://github.com/LuxuriantTech/retail-data-platform#run-the-local-pipeline">dépôt Retail</a>. Choisissez ensuite <code>dist/demo/run-report.json</code> (1 Mio maximum). Le fichier reste dans cet onglet.</p>
+      </details>
       <div id="view"></div>
       <details id="issues" hidden>
         <summary></summary>
