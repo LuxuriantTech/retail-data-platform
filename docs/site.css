@@ -588,3 +588,25 @@ footer.wrap {
     max-height: 570px;
   }
 }
+
+.recovery {
+  margin-block: 12px 20px;
+}
+.recovery > p {
+  margin-block: 14px;
+}
+#recovery-output {
+  padding: 14px 18px;
+  margin-bottom: 16px;
+  background: var(--light);
+  border-left: 4px solid var(--accent);
+}
+#recovery-output ol {
+  margin: 8px 0 0;
+  padding-left: 1.4em;
+}
+#recovery-output[data-error] {
+  border-color: #9c3d22;
+  color: #75230c;
+  background: #fff3ec;
+}
